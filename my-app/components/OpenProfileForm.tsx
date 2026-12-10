@@ -41,7 +41,7 @@ export default function OpenProfileForm() {
   };
 
   return (
-    <form onSubmit={openProfile} className="max-w-2xl rounded-2xl border border-violet-100 bg-white p-5 shadow-sm sm:p-6">
+    <form onSubmit={openProfile} className=" rounded-2xl border border-violet-100 bg-white p-5 shadow-sm sm:p-6">
       <label htmlFor="profile-link" className="block text-sm font-semibold text-gray-900">
         Send someone a message
       </label>

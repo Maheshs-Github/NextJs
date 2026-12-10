@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:3000/api/check-mail
+description: ""
+url: http://localhost:3000/api/check-mail
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"maheshmane9075@gmail.com\"\r
+
+    }"
+order: 3263

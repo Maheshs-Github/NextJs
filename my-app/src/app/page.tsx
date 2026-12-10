@@ -9,6 +9,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import OpenProfileForm from "@/components/OpenProfileForm";
 
 const sampleMessages = [
   {
@@ -39,8 +40,8 @@ const sampleMessages = [
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+    <div className="flex flex-1 flex-col overflow-hidden bg-transparent">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <section className="grid items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
           <div className="max-w-xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3.5 py-2 text-sm font-medium text-violet-800 shadow-sm">
@@ -105,6 +106,7 @@ export default function Home() {
             <div className="absolute -bottom-5 -left-2 hidden items-center gap-2 rounded-xl border border-gray-100 bg-white px-4 py-3 text-sm text-gray-700 shadow-lg sm:flex"><span className="text-lg">💜</span> A little kindness goes a long way</div>
           </div>
         </section>
+      <OpenProfileForm />
       </main>
 
       <footer className="border-t border-gray-200 bg-white/80 px-4 py-5 text-center text-sm text-gray-500">
