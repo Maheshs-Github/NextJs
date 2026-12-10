@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { gemini } from "../../../lib/gemini";
 import { ApiError } from "@google/genai";
 
-export async function POST(request: Request) {
+export async function POST() {
   try {
     const prompt = `
 Generate exactly 3 unique, short, friendly, and engaging mystery messages
@@ -23,24 +23,37 @@ Do not include numbering, headings, explanations, or quotation marks.
       input: prompt,
     });
 
+    const reply = response.output_text ?? "";
+    const suggestions = reply
+      .split("||")
+      .map((message) => message.trim())
+      .filter(Boolean);
+
+    if (suggestions.length !== 3) {
+      console.error("Gemini returned an unexpected number of message suggestions.");
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Could not generate message ideas. Please try again.",
+        },
+        { status: 502 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
-      reply: response.output_text,
+      reply,
+      suggestions,
     });
 
   } catch (error) {
     console.error("Gemini API Error:", error);
-
-    if(error instanceof ApiError ){
-      const {status,message,name}=error;
+    const message = error instanceof ApiError
+      ? "The message suggestion service is unavailable. Please try again."
+      : "Could not generate message ideas. Please try again.";
     return NextResponse.json(
-      {
-        name,status,message
-        },
-        { status}
-      );
-    }
-    else
-      console.log("An unexpectedError: ",error);
+      { success: false, message },
+      { status: 502 }
+    );
   }
 }

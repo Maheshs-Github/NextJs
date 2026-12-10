@@ -1,11 +1,11 @@
-import React from 'react'
+import MessageForm from "./MessageForm";
 
-const page = () => {
-  return (
-    <div>
-      Message Page
-    </div>
-  )
+export default async function MessagePage({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  const { username } = await params;
+
+  return <MessageForm username={username} />;
 }
-
-export default page

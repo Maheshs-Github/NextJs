@@ -19,7 +19,7 @@ export default function SignUpPage() {
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [usernameMessage, setUsernameMessage] = useState("");
   const [isUsernameAvailable, setIsUsernameAvailable] = useState<boolean | null>(null);
-  const [debouncedUsername, setDebouncedUsername] = useDebounceValue("", 500);
+  const [debouncedUsername, setDebouncedUsername] = useDebounceValue("", 200);
 
   const {
     register,

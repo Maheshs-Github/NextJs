@@ -26,8 +26,6 @@ export async function GET(request:Request) {
       username:searchParams.get('username')
     }
     const result=usernameQuerySchema.safeParse(queryParam)
-    console.log("result: ",result)
-    console.log("result: ",result.error?.format().username)
 //     result:  {
 //   _errors: [
 //     'Username must be at least 2 characters',

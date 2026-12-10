@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
   );
 
   if (token && (isAuthPage || pathname === "/")) {
-    return NextResponse.redirect(new URL("/home", request.url));
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   if (!token && isProtectedPage) {

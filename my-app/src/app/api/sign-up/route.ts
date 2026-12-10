@@ -46,7 +46,6 @@ export async function POST(request: Request) {
 
     const existingUserByEmail = await UserModel.findOne({ email });
     const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
-    console.log("Generated verification code:", verifyCode);
 
     if (existingUserByEmail) {
       if (existingUserByEmail.isVerified) {
@@ -87,8 +86,17 @@ export async function POST(request: Request) {
       await newUser.save();
     }
 
-    // Send verification email
-    const emailResponse = await sendVerificationEmail(email, username, verifyCode);
+    const isDevelopment = process.env.NODE_ENV === "development";
+    if (isDevelopment) {
+      console.info("Development verification code:", verifyCode);
+    }
+
+    const emailResponse = isDevelopment
+      ? {
+          success: true,
+          message: "Development mode: check the server terminal for your verification code.",
+        }
+      : await sendVerificationEmail(email, username, verifyCode);
     if (!emailResponse.success) {
       return NextResponse.json(
         {
@@ -102,7 +110,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: true,
-        message: "User registered successfully. Please verify your email.",
+        message: isDevelopment
+          ? "User registered. Check the server terminal for your verification code."
+          : "User registered successfully. Please verify your email.",
       },
       { status: 201 }
     );

@@ -52,10 +52,10 @@ export const authOptions:NextAuthOptions={
   callbacks:{
     async session({ session, token }) {
       if(token){
-        session.user._id=token._id;
-        session.user.isVerified=token.isVerified;
-        session.user.isAcceptingMessages=token.isAcceptingMessages;
-        session.user.username=token.username;
+        session.user._id=token?._id;
+        session.user.isVerified=token?.isVerified;
+        session.user.isAcceptingMessages=token?.isAcceptingMessages;
+        session.user.username=token?.username;
       }
       return session
     },
@@ -76,6 +76,6 @@ export const authOptions:NextAuthOptions={
   session:{
     strategy:"jwt"
   },
-  secret:process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET,
 
 }

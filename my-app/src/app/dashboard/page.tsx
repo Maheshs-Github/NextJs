@@ -1,11 +1,13 @@
 "use client";
 
 import MessageCard from "@/components/MessageCard";
+import OpenProfileForm from "@/components/OpenProfileForm";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { ApiResponse } from "@/src/types/ApiResponse";
 import type { Message } from "@/src/models/user";
+import Link from "next/link";
 import axios, { AxiosError } from "axios";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
@@ -125,9 +127,14 @@ export default function DashboardPage() {
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row lg:max-w-xl">
               <div className="min-w-0 flex-1 truncate rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700" title={profileUrl}>{profileUrl || "Preparing your link…"}</div>
+              {username && <Link href={`/u/${encodeURIComponent(username)}`} className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-900 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-violet-500">Preview my profile</Link>}
               <Button onClick={copyProfileUrl} disabled={!username} className="shrink-0 gap-2"><Link2 className="h-4 w-4" />Copy link</Button>
             </div>
           </div>
+        </section>
+
+        <section className="mb-8" aria-label="Open someone else's message form">
+          <OpenProfileForm />
         </section>
 
         <section className="mb-10 flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-labelledby="message-settings-heading">

@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useDebounceValue } from "usehooks-ts";
-import axios, { AxiosError } from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import { signUpSchema } from "@/src/schemas/signupSchema";
-import type { ApiResponse } from "@/src/types/ApiResponse";
 import type { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { signInSchema } from "@/src/schemas/signInSchema";
@@ -36,9 +31,10 @@ export default function SignInPage() {
         identifier: data.identifier,
         password: data.password,
         redirect: false,
+        callbackUrl: "/dashboard",
       });
-      if(result?.error){
-        if(result.error === "CredentialsSignin") {
+      if (!result?.ok || result.error) {
+        if(result?.error === "CredentialsSignin") {
           toast.add({
             title: "Sign-in failed",
             description: "Invalid email or password.",
@@ -46,7 +42,7 @@ export default function SignInPage() {
         } else {
           toast.add({
             title: "Sign-in failed",
-            description: result.error,
+            description: result?.error ?? "Please try again.",
           });
         }
       } else {
@@ -54,9 +50,8 @@ export default function SignInPage() {
           title: "Sign-in successful",
           description: "You have successfully signed in.",
         });
-      }
-      if(result?.url){
-        router.replace(result.url);
+        router.replace(result.url || "/dashboard");
+        router.refresh();
       }
     } catch (error) {
       console.error("Sign-in error:", error);
@@ -75,8 +70,8 @@ export default function SignInPage() {
           noValidate
         >
           <div>
-            <h2 className="text-2xl font-semibold text-gray-950">Create your account</h2>
-            <p className="mt-1 text-sm text-gray-600">Sign up to get started.</p>
+            <h2 className="text-2xl font-semibold text-gray-950">Sign in to your account</h2>
+            <p className="mt-1 text-sm text-gray-600">Enter your email or username and password.</p>
           </div>
 
           <div className="space-y-1">
@@ -86,8 +81,8 @@ export default function SignInPage() {
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="password" className="text-sm font-medium text-gray-800">Password</label>
-            <input id="password" type="password" autoComplete="new-password" {...register("password")} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-950 outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10" />
+          <label htmlFor="password" className="text-sm font-medium text-gray-800">Password</label>
+            <input id="password" type="password" autoComplete="current-password" {...register("password")} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-950 outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10" />
             {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
           </div>
 
@@ -102,13 +97,13 @@ export default function SignInPage() {
                 Please wait
               </>
             ) : (
-              "Create account"
+              "Sign in"
             )}
           </button>
           <div className="text-center text-sm text-gray-600">
-            Already have an account?{" "}
-            <a href="/sign-in" className="font-medium text-blue-600 hover:underline">
-              Sign in
+            Don’t have an account?{" "}
+            <a href="/sign-up" className="font-medium text-blue-600 hover:underline">
+              Create one
             </a>
           </div>
         </form>
