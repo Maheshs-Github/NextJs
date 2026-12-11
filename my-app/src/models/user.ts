@@ -30,6 +30,8 @@ export interface User extends Document {
   isVerified: boolean;
   isAcceptingMessage: boolean;
   messages: Message[];
+  passwordResetCode?: string;
+  passwordResetExpiry?: Date;
 }
 
 // so 1 question how do we uses those Data Types , yantx and meaning in below one Schema<User> ?
@@ -60,6 +62,8 @@ const UserSchema: Schema<User> = new Schema({
     type: Date,
     required: [true, "Verify Code Expiry is required"]
   },
+  passwordResetCode: { type: String },
+  passwordResetExpiry: { type: Date },
   isVerified: {
     type: Boolean,
     default: false,
@@ -76,6 +80,14 @@ const UserSchema: Schema<User> = new Schema({
 
 // actually do not understood , if there is no documnet in tge collection 1st one , if there is 2nd one , not sure about it ?
 // also the Syantx , 1st tells User model which is mongoose model of type User ,2nd user model name and it's Schema 
-const UserModel=(mongoose.models.User as mongoose.Model<User>) || mongoose.model<User>("User",UserSchema)
+// Rebuild the cached model so schema changes (including newly added fields)
+// take effect during Next.js development hot reloads.
+const cachedUserModel = mongoose.models.User as mongoose.Model<User> | undefined;
+if (cachedUserModel && !cachedUserModel.schema.path("passwordResetCode")) {
+  mongoose.deleteModel("User");
+}
+const UserModel =
+  (mongoose.models.User as mongoose.Model<User> | undefined) ??
+  mongoose.model<User>("User", UserSchema);
 
 export default UserModel;

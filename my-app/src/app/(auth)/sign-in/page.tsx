@@ -133,6 +133,9 @@ export default function SignInPage() {
               <p className="text-sm text-red-600">{errors.password.message}</p>
             )}
           </div>
+                    <div className="text-right text-sm">
+            <a href="/forgot-password" className="font-medium text-blue-600 hover:underline">Forgot password?</a>
+          </div>
 
           <button
             type="submit"
@@ -148,6 +151,7 @@ export default function SignInPage() {
               "Sign in"
             )}
           </button>
+
           <div className="text-center text-sm text-gray-600">
             Don’t have an account?{" "}
             <a

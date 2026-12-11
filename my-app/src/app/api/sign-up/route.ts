@@ -86,17 +86,7 @@ export async function POST(request: Request) {
       await newUser.save();
     }
 
-    const isDevelopment = process.env.NODE_ENV === "development";
-    if (isDevelopment) {
-      console.info("Development verification code:", verifyCode);
-    }
-
-    const emailResponse = isDevelopment
-      ? {
-          success: true,
-          message: "Development mode: check the server terminal for your verification code.",
-        }
-      : await sendVerificationEmail(email, username, verifyCode);
+    const emailResponse = await sendVerificationEmail(email, username, verifyCode);
     if (!emailResponse.success) {
       return NextResponse.json(
         {
@@ -110,9 +100,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: true,
-        message: isDevelopment
-          ? "User registered. Check the server terminal for your verification code."
-          : "User registered successfully. Please verify your email.",
+        message: "User registered successfully. Please verify your email.",
       },
       { status: 201 }
     );
