@@ -472,3 +472,161 @@ npm run dev
 | NextAuth session cookie | Lets later requests identify the signed-in user |
 | `proxy.ts` | Allows or redirects requests to protected routes |
 | Dashboard page | Reads the session and requests dashboard data |
+
+
+
+
+
+
+
+
+
+Here’s the flow in detail, following the implementation in your project.
+
+## 1. The user opens the reset page
+
+On the sign-in page, **Forgot password?** links to `/forgot-password`:
+
+```tsx
+<a href="/forgot-password">Forgot password?</a>
+```
+
+That page starts by asking for an email. After the user submits it, the page sends:
+
+```tsx
+await axios.post("/api/forgot-password", { email });
+```
+
+The page then shows the code and new-password fields. Submitting those sends:
+
+```tsx
+await axios.post("/api/reset-password", {
+  email,
+  code,
+  password,
+});
+```
+
+## 2. The app creates and emails a reset code
+
+The first request is handled by `src/app/api/forgot-password/route.ts`.
+
+The route checks that the email is a string, connects to MongoDB, then looks for a verified account. The search ignores capitalization:
+
+```ts
+const normalizedEmail = email.trim();
+
+const user = await UserModel.findOne({
+  email: { $regex: `^${escapeRegex(normalizedEmail)}$`, $options: "i" },
+  isVerified: true,
+});
+
+if (!user) {
+  return NextResponse.json(genericResponse);
+}
+```
+
+If there’s no matching verified account, it returns a generic success message. This avoids revealing whether an email address has an account.
+
+For a matching account, the API generates a random six-digit code and stores its SHA-256 hash with a 15-minute expiry:
+
+```ts
+const code = randomInt(100000, 1000000).toString();
+
+user.passwordResetCode = createHash("sha256")
+  .update(code)
+  .digest("hex");
+
+user.passwordResetExpiry = new Date(Date.now() + 15 * 60 * 1000);
+
+await user.save();
+```
+
+The code and expiry fields are declared in the Mongoose user schema:
+
+```ts
+passwordResetCode: { type: String },
+passwordResetExpiry: { type: Date },
+```
+
+Only the hash is stored in MongoDB. The original six-digit code is sent in the email:
+
+```ts
+const { error } = await resend.emails.send({
+  from: "onboarding@resend.dev",
+  to: user.email,
+  subject: "Mystery Message | Password reset code",
+  html: `<p>Hello ${user.username},</p>
+    <p>Your password reset code is <strong>${code}</strong>.</p>
+    <p>It expires in 15 minutes.</p>`,
+});
+```
+
+If Resend returns an error, the API clears the saved reset code and expiry, then returns an error response. If Resend is using its testing sender, delivery is limited to the email address associated with your Resend account until you verify a domain.
+
+## 3. The user submits the code and new password
+
+The page sends the email, six-digit code, and new password to `POST /api/reset-password`. The route first validates the request:
+
+```ts
+if (
+  typeof email !== "string" ||
+  typeof code !== "string" ||
+  !/^\d{6}$/.test(code) ||
+  typeof password !== "string" ||
+  password.length < 6
+) {
+  return NextResponse.json(
+    { success: false, message: "Enter a valid email, six-digit code, and password of at least 6 characters." },
+    { status: 400 }
+  );
+}
+```
+
+It then finds the verified account, again matching email without regard to capitalization. The route hashes the submitted code and compares it with the saved hash:
+
+```ts
+const submittedHash = createHash("sha256")
+  .update(code)
+  .digest();
+
+const storedHash = user?.passwordResetCode
+  ? Buffer.from(user.passwordResetCode, "hex")
+  : Buffer.alloc(0);
+
+const codeMatches =
+  storedHash.length === submittedHash.length &&
+  timingSafeEqual(storedHash, submittedHash);
+```
+
+It rejects the request if the account or saved code is missing, the code doesn’t match, or the expiry has passed:
+
+```ts
+if (
+  !user ||
+  !codeMatches ||
+  !user.passwordResetExpiry ||
+  user.passwordResetExpiry <= new Date()
+) {
+  return NextResponse.json(
+    { success: false, message: "The reset code is invalid or expired. Request a new one." },
+    { status: 400 }
+  );
+}
+```
+
+## 4. The app saves the new password
+
+If the code is valid, the API hashes the new password with bcrypt, saves it, and clears the reset fields:
+
+```ts
+user.password = await bcrypt.hash(password, 10);
+user.passwordResetCode = undefined;
+user.passwordResetExpiry = undefined;
+
+await user.save();
+```
+
+The API responds that the password was reset, and the page sends the user back to sign-in.
+
+A new reset-code request replaces the previous code, so only the most recently emailed code works. The code expires after 15 minutes.
