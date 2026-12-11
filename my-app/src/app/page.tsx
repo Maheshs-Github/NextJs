@@ -10,6 +10,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import OpenProfileForm from "@/components/OpenProfileForm";
+import CurrentYear from "@/components/CurrentYear";
 
 const sampleMessages = [
   {
@@ -110,7 +111,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-gray-200 bg-white/80 px-4 py-5 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} Mystery Message. All rights reserved.
+        © <CurrentYear /> Mystery Message. All rights reserved.
       </footer>
     </div>
   );

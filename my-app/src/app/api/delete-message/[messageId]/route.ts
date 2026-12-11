@@ -5,8 +5,8 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import UserModel from "@/src/models/user";
 
-export async function DELETE(request:Request, {params}:{params:{messageId:string}}){
-  const {messageId}=params;
+export async function DELETE(request:Request, {params}:{params:Promise<{messageId:string}>}){
+  const {messageId}=await params;
   await dbConnect();
   const session=await getServerSession(authOptions);
   const user:User=session?.user as User;

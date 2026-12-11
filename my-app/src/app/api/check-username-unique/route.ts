@@ -1,7 +1,7 @@
 import dbConnect from "@/src/lib/dbConnect";
 import UserModel from "@/src/models/user";
 import { usernameValidation } from "@/src/schemas/signupSchema";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import z, { success } from "zod";
 
 const usernameQuerySchema=z.object({
@@ -17,6 +17,7 @@ export async function GET(request:Request) {
   //     message:"Method not allowed"
   //   },{status:405})
   // }
+  await connection();
   await dbConnect();
   // localhost:3000/api/sign-up?username=hitesh?phone=android
   // so here username and phone is a queryparams
